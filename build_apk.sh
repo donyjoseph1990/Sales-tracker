@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Sales Tracker — Pure Native Android APK Builder (API 36)
-# ZERO HTML, ZERO WebView, ZERO Gradle, ZERO external libraries!
 MODE="${1:-release}"
 SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/Android/Sdk}}"
 API_LEVEL="36"
@@ -48,7 +46,12 @@ find app/src/main/java "$BUILD_DIR/gen" -name "*.java" > "$BUILD_DIR/sources.txt
 javac -source 17 -target 17 -encoding UTF-8 -cp "$ANDROID_JAR" -d "$BUILD_DIR/classes" @"$BUILD_DIR/sources.txt"
 
 echo "[4/6] Converting bytecode to DEX with d8..."
-find "$BUILD_DIR/classes" -name "*.class" -print0 | xargs -0 "$D8" --release --min-api 26 --lib "$ANDROID_JAR" --output "$BUILD_DIR/dex"
+mapfile -d '' CLASS_FILES < <(find "$BUILD_DIR/classes" -name "*.class" -print0)
+if [ "${#CLASS_FILES[@]}" -eq 0 ]; then
+  echo "ERROR: No .class files compiled"
+  exit 1
+fi
+"$D8" --release --min-api 26 --lib "$ANDROID_JAR" --output "$BUILD_DIR/dex" "${CLASS_FILES[@]}"
 
 echo "[5/6] Packaging classes.dex & zipalign..."
 (cd "$BUILD_DIR/dex" && zip -q -u "../unsigned.apk" classes*.dex)
