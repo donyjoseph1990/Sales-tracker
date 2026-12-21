@@ -1,0 +1,39 @@
+name: Build Native Standalone APK (API 36)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@v6
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Android SDK (API 36)
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platforms;android-36 build-tools;36.0.0'
+
+      - name: Build Signed Native APK
+        env:
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS || 'salestracker2026' }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'salestracker' }}
+        run: |
+          chmod +x build_apk.sh
+          ./build_apk.sh release
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: Sales-Tracker-release
+          path: dist/Sales-Tracker-release.apk
+          if-no-files-found: error
