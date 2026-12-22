@@ -31,25 +31,20 @@ public class D1SyncClient {
                 }
                 int okCount = 0;
                 for (Enquiry e : list) {
+                    if (e == null) continue;
                     HttpURLConnection conn = null;
                     try {
                         JSONObject obj = new JSONObject();
-                        obj.put("code", e.code);
-                        obj.put("name", e.name);
-                        obj.put("phone", e.phone);
-                        obj.put("email", e.email);
-                        obj.put("model", e.model);
-                        obj.put("city", e.city);
-                        obj.put("source", e.source);
-                        obj.put("finance", e.finance);
-                        obj.put("budget", e.budget);
-                        obj.put("followUpDate", e.followUpDate);
-                        obj.put("nextFollowUpDate", e.nextFollowUpDate);
-                        obj.put("status", e.status);
-                        obj.put("remark", e.remark);
+                        obj.put("code", safe(e.code));
+                        obj.put("name", safe(e.name));
+                        obj.put("phone", safe(e.phone));
+                        obj.put("model", safe(e.model));
+                        obj.put("status", safe(e.status));
+                        obj.put("remark", safe(e.remark));
+                        obj.put("followUpDate", safe(e.followUpDate));
+                        obj.put("nextFollowUpDate", safe(e.nextFollowUpDate));
                         obj.put("testDrive", e.testDrive);
                         obj.put("homeMeet", e.homeMeet);
-                        obj.put("createdAt", e.createdAt);
 
                         byte[] body = obj.toString().getBytes(StandardCharsets.UTF_8);
                         conn = (HttpURLConnection) new URL(base + "/enquiries").openConnection();
@@ -106,6 +101,10 @@ public class D1SyncClient {
                 }
             }
         }).start();
+    }
+
+    private static String safe(String s) {
+        return s == null ? "" : s;
     }
 
     private static String normalize(String u) {
