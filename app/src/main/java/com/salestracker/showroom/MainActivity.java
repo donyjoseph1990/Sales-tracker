@@ -107,7 +107,8 @@ public class MainActivity extends Activity {
                 pendingFilter = savedInstanceState.getString("pendingFilter", "td_pending");
             }
 
-            buildShellAndRender();
+            UpdateChecker.checkOnLaunch(this, 1);
+        buildShellAndRender();
         } catch (Throwable ex) {
             showFatalScreen(ex);
         }
@@ -212,7 +213,7 @@ public class MainActivity extends Activity {
         bottomNav.setPadding(dp(4), dp(8), dp(4), dp(10));
         navRefs.clear();
 
-        String[] labels = {"Home", "Enquiries", "Follow-Ups", "Pending", "Records"};
+        String[] labels = {"Home", "Enquiries", "Customers", "Vehicles", "Records"};
         int[] icons = {
                 UiKit.IconView.ICON_HOME,
                 UiKit.IconView.ICON_ENQ,
