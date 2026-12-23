@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DownloadManager;
 import android.content.Context;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.net.Uri;
 import android.os.Environment;
 import android.widget.Toast;
@@ -20,6 +22,9 @@ public class UpdateChecker {
 
     public static final String DEFAULT_MANIFEST_URL =
             "https://github.com/donyjoseph1990/Sales-tracker/releases/latest/download/update.json";
+
+    public static final String DEFAULT_RELEASE_URL =
+            "https://github.com/donyjoseph1990/Sales-tracker/releases/latest";
 
     public static void checkOnLaunch(final Activity act, final int currentVersionCode) {
         if (act == null) return;
@@ -67,7 +72,7 @@ public class UpdateChecker {
     private static void startDownload(Activity act, String apkUrl, String verName) {
         try {
             DownloadManager dm = (DownloadManager) act.getSystemService(Context.DOWNLOAD_SERVICE);
-            if (dm == null) return;
+            if (dm == null) { openReleaseFallback(act); return; }
             DownloadManager.Request req = new DownloadManager.Request(Uri.parse(apkUrl))
                     .setTitle("Sales Tracker " + verName)
                     .setDescription("Downloading update...")
@@ -76,7 +81,19 @@ public class UpdateChecker {
             dm.enqueue(req);
             Toast.makeText(act, "Downloading update in background...", Toast.LENGTH_SHORT).show();
         } catch (Exception ex) {
-            Toast.makeText(act, "Update download failed", Toast.LENGTH_SHORT).show();
+            openReleaseFallback(act);
+        }
+    }
+
+    public static void openReleaseFallback(Activity act) {
+        if (act == null) return;
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(DEFAULT_RELEASE_URL));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            act.startActivity(intent);
+            Toast.makeText(act, "Opening GitHub Releases...", Toast.LENGTH_SHORT).show();
+        } catch (ActivityNotFoundException ignored) {
+            Toast.makeText(act, "Unable to open update page", Toast.LENGTH_SHORT).show();
         }
     }
 }
