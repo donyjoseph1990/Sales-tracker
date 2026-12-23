@@ -27,7 +27,17 @@ public class UpdateChecker {
     public static final String DEFAULT_RELEASE_URL =
             "https://github.com/donyjoseph1990/Sales-tracker/releases/latest";
 
+    // MainActivity.java:110 വിളിക്കുന്ന method ഇതാണ്
+    public static void checkOnLaunch(final Activity act, final int currentVersionCode) {
+        checkForUpdateInternal(act, DEFAULT_MANIFEST_URL, currentVersionCode, true);
+    }
+
     public static void checkForUpdate(final Activity act, final String manifestUrl, final boolean silentIfSame) {
+        checkForUpdateInternal(act, manifestUrl, CURRENT_VERSION_CODE, silentIfSame);
+    }
+
+    private static void checkForUpdateInternal(final Activity act, final String manifestUrl,
+                                               final int currentCode, final boolean silentIfSame) {
         if (act == null) return;
         final String targetUrl = (manifestUrl == null || !manifestUrl.trim().startsWith("https://"))
                 ? DEFAULT_MANIFEST_URL
@@ -53,13 +63,13 @@ public class UpdateChecker {
                     br.close();
 
                     JSONObject obj = new JSONObject(sb.toString());
-                    final int latestCode = obj.optInt("versionCode", CURRENT_VERSION_CODE);
+                    final int latestCode = obj.optInt("versionCode", currentCode);
                     final String latestName = obj.optString("versionName", "1.0.0");
                     final String apkUrl = obj.optString("apkUrl", "");
 
                     act.runOnUiThread(new Runnable() {
                         @Override public void run() {
-                            if (latestCode > CURRENT_VERSION_CODE && apkUrl.startsWith("https://")) {
+                            if (latestCode > currentCode && apkUrl.startsWith("https://")) {
                                 new AlertDialog.Builder(act)
                                         .setTitle("Update Available (" + latestName + ")")
                                         .setMessage("Download and install the new Sales Tracker APK?")
