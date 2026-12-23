@@ -3,7 +3,6 @@ name: Release APK & Auto Update JSON
 on:
   push:
     branches: [ "main" ]
-  workflow_dispatch:
 
 permissions:
   contents: write
@@ -26,7 +25,7 @@ jobs:
         with:
           packages: "platforms;android-36 build-tools;36.0.0"
 
-      - name: Build APK with Auto versionCode
+      - name: Build APK with auto versionCode
         env:
           VER_CODE: ${{ github.run_number }}
           VER_NAME: "1.0.${{ github.run_number }}"
