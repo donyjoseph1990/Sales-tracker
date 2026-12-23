@@ -3,8 +3,8 @@ package com.salestracker.showroom;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DownloadManager;
-import android.content.Context;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Environment;
@@ -72,7 +72,10 @@ public class UpdateChecker {
     private static void startDownload(Activity act, String apkUrl, String verName) {
         try {
             DownloadManager dm = (DownloadManager) act.getSystemService(Context.DOWNLOAD_SERVICE);
-            if (dm == null) { openReleaseFallback(act); return; }
+            if (dm == null) {
+                openReleaseFallback(act);
+                return;
+            }
             DownloadManager.Request req = new DownloadManager.Request(Uri.parse(apkUrl))
                     .setTitle("Sales Tracker " + verName)
                     .setDescription("Downloading update...")
