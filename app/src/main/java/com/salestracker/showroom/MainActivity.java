@@ -109,6 +109,7 @@ public class MainActivity extends Activity {
 
             UpdateChecker.checkOnLaunch(this, 1);
         buildShellAndRender();
+        checkLoginGate();
         } catch (Throwable ex) {
             showFatalScreen(ex);
         }
@@ -1559,4 +1560,26 @@ public class MainActivity extends Activity {
 
     private int dp(float v) { return UiKit.dp(this, v); }
     private void toast(String msg) { if (msg != null && !msg.isEmpty()) Toast.makeText(this, msg, Toast.LENGTH_SHORT).show(); }
+
+    private void checkLoginGate() {
+        String user = FeaturePatch.getLoggedInUser(this);
+        if (user != null && !user.trim().isEmpty()) return;
+        final EditText etUser = styledInput("Sales Executive / User Name", "",
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+        AlertDialog dialog = new AlertDialog.Builder(this, dialogTheme())
+                .setTitle("Login")
+                .setMessage("Enter user name to continue")
+                .setView(etUser)
+                .setCancelable(false)
+                .setPositiveButton("Continue", null)
+                .create();
+        dialog.setOnShowListener(di -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String name = etUser.getText().toString().trim();
+            if (name.isEmpty()) { toast("Enter user name"); return; }
+            FeaturePatch.setLoggedInUser(MainActivity.this, name);
+            updateHeaderAndNav();
+            dialog.dismiss();
+        }));
+        dialog.show();
+    }
 }
