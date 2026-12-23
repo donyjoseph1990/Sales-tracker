@@ -76,7 +76,7 @@ public class ShowroomDb extends SQLiteOpenHelper {
         putMetaInternal(db, KEY_CURRENCY, "\u20B9");
         putMetaInternal(db, KEY_DARK, "1");
         putMetaInternal(db, KEY_SEQ, "101");
-        putMetaInternal(db, KEY_SEEDED, "1");
+        putMetaInternal(db, KEY_SEEDED, "0");
     }
 
     @Override
@@ -114,7 +114,7 @@ public class ShowroomDb extends SQLiteOpenHelper {
     }
 
     public void ensureInitialSeed() {
-        if (false && "0".equals(getMeta(KEY_SEEDED, "0"))) {
+        if ("0".equals(getMeta(KEY_SEEDED, "0"))) {
             seedDemoData(false);
             setMeta(KEY_SEEDED, "1");
         }
