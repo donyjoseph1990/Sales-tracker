@@ -1,280 +1,472 @@
 package com.salestracker.showroom;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.drawable.Drawable;
+import android.graphics.RectF;
+import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
-import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import java.text.NumberFormat;
-import java.text.SimpleDateFormat;
 import java.util.Calendar;
-import java.util.Date;
 import java.util.Locale;
 
 public class UiKit {
 
-    public final String themeKey;
     public final boolean dark;
-    public final int bg, card, surfaceAlt, navBg, navPill, border;
-    public final int textPrimary, textSecondary, accentBlue, pillFilledBg, pillFilledFg;
-    public final int okBg, okFg, warnBg, warnFg, errBg, errFg, infoBg;
 
-    public UiKit(String theme) {
-        this.themeKey = (theme == null || theme.isEmpty()) ? "dark" : theme.toLowerCase(Locale.US);
-        if ("light".equals(themeKey)) {
-            dark = false;
-            bg = Color.parseColor("#F4F6FA"); card = Color.parseColor("#FFFFFF"); surfaceAlt = Color.parseColor("#E9EEF5");
-            navBg = Color.parseColor("#FFFFFF"); navPill = Color.parseColor("#DCE6F7"); border = Color.parseColor("#CFD8E3");
-            textPrimary = Color.parseColor("#0F172A"); textSecondary = Color.parseColor("#475569"); accentBlue = Color.parseColor("#1D4ED8");
-            pillFilledBg = Color.parseColor("#0F172A"); pillFilledFg = Color.parseColor("#FFFFFF"); infoBg = Color.parseColor("#DBEAFE");
-        } else if ("emerald".equals(themeKey)) {
-            dark = true;
-            bg = Color.parseColor("#091310"); card = Color.parseColor("#11211C"); surfaceAlt = Color.parseColor("#182E27");
-            navBg = Color.parseColor("#0D1B17"); navPill = Color.parseColor("#1F4538"); border = Color.parseColor("#274C3F");
-            textPrimary = Color.parseColor("#ECFDF5"); textSecondary = Color.parseColor("#9CC2B4"); accentBlue = Color.parseColor("#34D399");
-            pillFilledBg = Color.parseColor("#34D399"); pillFilledFg = Color.parseColor("#052E16"); infoBg = Color.parseColor("#12352A");
-        } else if ("amber".equals(themeKey)) {
-            dark = true;
-            bg = Color.parseColor("#14110C"); card = Color.parseColor("#211C14"); surfaceAlt = Color.parseColor("#2D261B");
-            navBg = Color.parseColor("#19150F"); navPill = Color.parseColor("#4A3817"); border = Color.parseColor("#4D3E26");
-            textPrimary = Color.parseColor("#FEF3C7"); textSecondary = Color.parseColor("#CBB894"); accentBlue = Color.parseColor("#FBBF24");
-            pillFilledBg = Color.parseColor("#FBBF24"); pillFilledFg = Color.parseColor("#1F1605"); infoBg = Color.parseColor("#382B11");
+    // Surface & Text Tokens — calibrated to match Safety-PRO (50669.jpg) dark Material 3
+    public final int bg;
+    public final int card;
+    public final int surfaceAlt;
+    public final int navBg;
+    public final int navPill;
+    public final int border;
+    public final int textPrimary;
+    public final int textSecondary;
+    public final int pillFilledBg;
+    public final int pillFilledFg;
+    public final int pillOutlineStroke;
+    public final int ripple;
+
+    // Semantic Tonal Status Tokens
+    public final int okBg;
+    public final int okFg;
+    public final int warnBg;
+    public final int warnFg;
+    public final int errBg;
+    public final int errFg;
+    public final int infoBg;
+    public final int infoFg;
+    public final int mutedBg;
+    public final int mutedFg;
+    public final int accentBlue;
+
+    public UiKit(boolean dark) {
+        this.dark = dark;
+        if (dark) {
+            bg = Color.parseColor("#0E1117");
+            card = Color.parseColor("#1C212A");
+            surfaceAlt = Color.parseColor("#242B37");
+            navBg = Color.parseColor("#171B22");
+            navPill = Color.parseColor("#2D3646");
+            border = Color.parseColor("#2E3746");
+            textPrimary = Color.parseColor("#F2F5FA");
+            textSecondary = Color.parseColor("#9BA6B8");
+            pillFilledBg = Color.parseColor("#E3E8F0");
+            pillFilledFg = Color.parseColor("#11161F");
+            pillOutlineStroke = Color.parseColor("#5C687A");
+            ripple = Color.parseColor("#33FFFFFF");
+            okBg = Color.parseColor("#183A29");
+            okFg = Color.parseColor("#7BE0A8");
+            warnBg = Color.parseColor("#3F2E12");
+            warnFg = Color.parseColor("#FFD27D");
+            errBg = Color.parseColor("#471E1F");
+            errFg = Color.parseColor("#FFAAA3");
+            infoBg = Color.parseColor("#1A3352");
+            infoFg = Color.parseColor("#A4C9FF");
+            mutedBg = Color.parseColor("#28303D");
+            mutedFg = Color.parseColor("#B5C0D0");
+            accentBlue = Color.parseColor("#8AC4FF");
         } else {
-            dark = true;
-            bg = Color.parseColor("#0E1117"); card = Color.parseColor("#1A202B"); surfaceAlt = Color.parseColor("#232B3A");
-            navBg = Color.parseColor("#12161F"); navPill = Color.parseColor("#2A3548"); border = Color.parseColor("#2E3746");
-            textPrimary = Color.parseColor("#F1F5F9"); textSecondary = Color.parseColor("#94A3B8"); accentBlue = Color.parseColor("#60A5FA");
-            pillFilledBg = Color.parseColor("#F1F5F9"); pillFilledFg = Color.parseColor("#0F172A"); infoBg = Color.parseColor("#1B2D4A");
+            bg = Color.parseColor("#F4F6FA");
+            card = Color.parseColor("#FFFFFF");
+            surfaceAlt = Color.parseColor("#EDF1F7");
+            navBg = Color.parseColor("#FFFFFF");
+            navPill = Color.parseColor("#D8E6FA");
+            border = Color.parseColor("#D3DBE6");
+            textPrimary = Color.parseColor("#141B24");
+            textSecondary = Color.parseColor("#556274");
+            pillFilledBg = Color.parseColor("#182538");
+            pillFilledFg = Color.parseColor("#FFFFFF");
+            pillOutlineStroke = Color.parseColor("#7C8AA0");
+            ripple = Color.parseColor("#22000000");
+            okBg = Color.parseColor("#D7F3E3");
+            okFg = Color.parseColor("#0E5A35");
+            warnBg = Color.parseColor("#FFF0CC");
+            warnFg = Color.parseColor("#7A4B00");
+            errBg = Color.parseColor("#FDE4E1");
+            errFg = Color.parseColor("#8C1D18");
+            infoBg = Color.parseColor("#DCEBFF");
+            infoFg = Color.parseColor("#12488A");
+            mutedBg = Color.parseColor("#E6EAF0");
+            mutedFg = Color.parseColor("#4B5768");
+            accentBlue = Color.parseColor("#1B4D89");
         }
-        okBg = dark ? Color.parseColor("#133326") : Color.parseColor("#DCFCE7");
-        okFg = dark ? Color.parseColor("#4ADE80") : Color.parseColor("#15803D");
-        warnBg = dark ? Color.parseColor("#382B11") : Color.parseColor("#FEF3C7");
-        warnFg = dark ? Color.parseColor("#FBBF24") : Color.parseColor("#B45309");
-        errBg = dark ? Color.parseColor("#3B171A") : Color.parseColor("#FEE2E2");
-        errFg = dark ? Color.parseColor("#FCA5A5") : Color.parseColor("#B91C1C");
+    }
+
+    public static int dp(Context ctx, float v) {
+        return Math.round(TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, v, ctx.getResources().getDisplayMetrics()));
+    }
+
+    public GradientDrawable roundRect(Context ctx, int fillColor, float radiusDp, int strokeColor, float strokeDp) {
+        GradientDrawable gd = new GradientDrawable();
+        gd.setShape(GradientDrawable.RECTANGLE);
+        gd.setColor(fillColor);
+        gd.setCornerRadius(dp(ctx, radiusDp));
+        if (strokeDp > 0f && strokeColor != 0) {
+            gd.setStroke(dp(ctx, strokeDp), strokeColor);
+        }
+        return gd;
+    }
+
+    public RippleDrawable rippleRound(Context ctx, int fillColor, float radiusDp, int strokeColor, float strokeDp) {
+        GradientDrawable content = roundRect(ctx, fillColor, radiusDp, strokeColor, strokeDp);
+        GradientDrawable mask = roundRect(ctx, Color.WHITE, radiusDp, 0, 0);
+        return new RippleDrawable(ColorStateList.valueOf(ripple), content, mask);
+    }
+
+    public TextView text(Context ctx, String str, float sp, int color, boolean bold) {
+        TextView tv = new TextView(ctx);
+        tv.setText(str == null ? "" : str);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        tv.setTextColor(color);
+        if (bold) {
+            tv.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+        }
+        return tv;
+    }
+
+    public TextView filledPill(Context ctx, String label, View.OnClickListener click) {
+        TextView tv = text(ctx, label, 13.5f, pillFilledFg, true);
+        tv.setGravity(Gravity.CENTER);
+        tv.setPadding(dp(ctx, 18), dp(ctx, 10), dp(ctx, 18), dp(ctx, 10));
+        tv.setBackground(rippleRound(ctx, pillFilledBg, 999f, 0, 0));
+        tv.setOnClickListener(click);
+        return tv;
+    }
+
+    public TextView outlinedPill(Context ctx, String label, View.OnClickListener click) {
+        TextView tv = text(ctx, label, 13.5f, textPrimary, true);
+        tv.setGravity(Gravity.CENTER);
+        tv.setPadding(dp(ctx, 16), dp(ctx, 10), dp(ctx, 16), dp(ctx, 10));
+        tv.setBackground(rippleRound(ctx, Color.TRANSPARENT, 999f, pillOutlineStroke, 1.2f));
+        tv.setOnClickListener(click);
+        return tv;
+    }
+
+    public TextView badge(Context ctx, String label, int bgColor, int fgColor) {
+        TextView tv = text(ctx, label, 11f, fgColor, true);
+        tv.setPadding(dp(ctx, 9), dp(ctx, 4), dp(ctx, 9), dp(ctx, 4));
+        tv.setBackground(roundRect(ctx, bgColor, 999f, 0, 0));
+        return tv;
     }
 
     public int[] statusColors(String status) {
         if ("Hot".equalsIgnoreCase(status)) return new int[]{errBg, errFg};
-        if ("Booked".equalsIgnoreCase(status) || "Delivered".equalsIgnoreCase(status)) return new int[]{okBg, okFg};
-        if ("Cold".equalsIgnoreCase(status) || "Lost".equalsIgnoreCase(status)) return new int[]{surfaceAlt, textSecondary};
-        return new int[]{warnBg, warnFg};
-    }
-
-    public TextView text(Context ctx, String t, float sp, int color, boolean bold) {
-        TextView tv = new TextView(ctx);
-        tv.setText(t == null ? "" : t); tv.setTextColor(color);
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
-        if (bold) tv.setTypeface(tv.getTypeface(), android.graphics.Typeface.BOLD);
-        return tv;
+        if ("Warm".equalsIgnoreCase(status)) return new int[]{warnBg, warnFg};
+        if ("Cold".equalsIgnoreCase(status)) return new int[]{infoBg, infoFg};
+        if ("Booked".equalsIgnoreCase(status)) return new int[]{infoBg, accentBlue};
+        if ("Delivered".equalsIgnoreCase(status)) return new int[]{okBg, okFg};
+        return new int[]{mutedBg, mutedFg};
     }
 
     public LinearLayout card(Context ctx, float padDp) {
-        LinearLayout l = new LinearLayout(ctx); l.setOrientation(LinearLayout.VERTICAL);
-        int p = dp(ctx, padDp); l.setPadding(p, p, p, p);
-        l.setBackground(roundRect(ctx, card, 16f, border, 0.8f)); return l;
-    }
-
-    public TextView badge(Context ctx, String label, int bgCol, int fgCol) {
-        TextView tv = text(ctx, label, 10.5f, fgCol, true);
-        tv.setSingleLine(true); tv.setEllipsize(TextUtils.TruncateAt.END);
-        tv.setPadding(dp(ctx, 9), dp(ctx, 3), dp(ctx, 9), dp(ctx, 3));
-        tv.setBackground(roundRect(ctx, bgCol, 999f, 0, 0)); return tv;
-    }
-
-    public TextView filledPill(Context ctx, String label, View.OnClickListener l) {
-        TextView tv = text(ctx, label, 12.2f, pillFilledFg, true);
-        tv.setGravity(Gravity.CENTER); tv.setSingleLine(true);
-        tv.setPadding(dp(ctx, 12), dp(ctx, 9), dp(ctx, 12), dp(ctx, 9));
-        tv.setBackground(rippleRound(ctx, pillFilledBg, 999f, 0, 0));
-        if (l != null) tv.setOnClickListener(l); return tv;
-    }
-
-    public TextView outlinedPill(Context ctx, String label, View.OnClickListener l) {
-        TextView tv = text(ctx, label, 12.2f, textPrimary, true);
-        tv.setGravity(Gravity.CENTER); tv.setSingleLine(true);
-        tv.setPadding(dp(ctx, 12), dp(ctx, 9), dp(ctx, 12), dp(ctx, 9));
-        tv.setBackground(rippleRound(ctx, card, 999f, border, 1f));
-        if (l != null) tv.setOnClickListener(l); return tv;
-    }
-
-    public Drawable roundRect(Context ctx, int fill, float radDp, int strokeCol, float strokeDp) {
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(fill); g.setCornerRadius(dp(ctx, radDp));
-        if (strokeDp > 0f) g.setStroke(Math.max(1, dp(ctx, strokeDp)), strokeCol);
-        return g;
-    }
-
-    public Drawable rippleRound(Context ctx, int fill, float radDp, int strokeCol, float strokeDp) {
-        int rippleCol = dark ? Color.parseColor("#33FFFFFF") : Color.parseColor("#22000000");
-        return new RippleDrawable(android.content.res.ColorStateList.valueOf(rippleCol),
-                roundRect(ctx, fill, radDp, strokeCol, strokeDp), roundRect(ctx, Color.WHITE, radDp, 0, 0));
+        LinearLayout ll = new LinearLayout(ctx);
+        ll.setOrientation(LinearLayout.VERTICAL);
+        int p = dp(ctx, padDp);
+        ll.setPadding(p, p, p, p);
+        ll.setBackground(roundRect(ctx, card, 16f, border, 0.8f));
+        return ll;
     }
 
     public static LinearLayout.LayoutParams lp(int w, int h, int l, int t, int r, int b) {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(w, h);
-        p.setMargins(l, t, r, b); return p;
+        p.setMargins(l, t, r, b);
+        return p;
     }
 
-    public static int dp(Context ctx, float v) { return Math.round(v * ctx.getResources().getDisplayMetrics().density); }
-    public static String todayIso() { return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date()); }
-
-    public static String addDaysIso(String iso, int days) {
-        Calendar c = parseIso(iso); c.add(Calendar.DAY_OF_MONTH, days);
-        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(c.getTime());
+    public static String todayIso() {
+        Calendar c = Calendar.getInstance();
+        return String.format(Locale.US, "%04d-%02d-%02d",
+                c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH));
     }
 
-    public static Calendar parseIso
-cat <<'EOF' > app/src/main/java/com/salestracker/showroom/ShowroomDb.java
-package com.salestracker.showroom;
-
-import android.content.ContentValues;
-import android.content.Context;
-import android.database.Cursor;
-import android.database.sqlite.SQLiteDatabase;
-import android.database.sqlite.SQLiteOpenHelper;
-
-import java.security.MessageDigest;
-import java.util.ArrayList;
-import java.util.List;
-
-public class ShowroomDb extends SQLiteOpenHelper {
-
-    public static final String DB_NAME = "sales_tracker.db";
-    private static final int DB_VERSION = 3;
-
-    public static final String KEY_ACTIVE_USER = "active_user_id", KEY_EXEC = "exec_name", KEY_SHOWROOM = "showroom_name";
-    public static final String KEY_CURRENCY = "currency", KEY_THEME = "theme_mode", KEY_SEQ = "next_seq", KEY_SEEDED = "seeded_v3";
-    public static final String KEY_UPDATE_URL = "update_manifest_url", KEY_AUTO_UPDATE = "auto_update_enabled";
-
-    public ShowroomDb(Context ctx) { super(ctx, DB_NAME, null, DB_VERSION); }
-
-    @Override public void onCreate(SQLiteDatabase db) {
-        db.execSQL("CREATE TABLE salesmen (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE NOT NULL, full_name TEXT NOT NULL, phone TEXT, pin_hash TEXT NOT NULL, created_at TEXT)");
-        db.execSQL("CREATE TABLE enquiries (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL DEFAULT 1, code TEXT UNIQUE, name TEXT NOT NULL, phone TEXT, email TEXT, model TEXT NOT NULL, city TEXT, source TEXT, finance TEXT, budget TEXT, follow_up_date TEXT, next_follow_up_date TEXT, status TEXT, remark TEXT, test_drive INTEGER DEFAULT 0, home_meet INTEGER DEFAULT 0, created_at TEXT)");
-        db.execSQL("CREATE TABLE follow_up_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, enquiry_id INTEGER NOT NULL, log_date TEXT, status TEXT, remark TEXT)");
-        db.execSQL("CREATE TABLE customers (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL DEFAULT 1, name TEXT NOT NULL, phone TEXT, email TEXT, city TEXT, notes TEXT)");
-        db.execSQL("CREATE TABLE vehicles (id INTEGER PRIMARY KEY AUTOINCREMENT, model TEXT NOT NULL, variant TEXT, fuel TEXT, price INTEGER DEFAULT 1500000, status TEXT)");
-        db.execSQL("CREATE TABLE meta (k TEXT PRIMARY KEY, v TEXT)");
-
-        putMeta(db, KEY_ACTIVE_USER, "0"); putMeta(db, KEY_SHOWROOM, "Sales Tracker"); putMeta(db, KEY_EXEC, "Sales Executive");
-        putMeta(db, KEY_CURRENCY, "₹"); putMeta(db, KEY_THEME, "dark"); putMeta(db, KEY_SEQ, "101"); putMeta(db, KEY_SEEDED, "0");
-        putMeta(db, KEY_UPDATE_URL, UpdateChecker.DEFAULT_MANIFEST_URL); putMeta(db, KEY_AUTO_UPDATE, "1");
+    public static String addDaysIso(String baseIso, int days) {
+        Calendar c = parseIso(baseIso);
+        c.add(Calendar.DAY_OF_MONTH, days);
+        return String.format(Locale.US, "%04d-%02d-%02d",
+                c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH));
     }
 
-    @Override public void onUpgrade(SQLiteDatabase db, int oldV, int newV) {
-        if (oldV < 2) {
-            try { db.execSQL("ALTER TABLE enquiries ADD COLUMN email TEXT"); } catch (Exception ignored) {}
-            db.execSQL("CREATE TABLE IF NOT EXISTS customers (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, phone TEXT, email TEXT, city TEXT, notes TEXT)");
-            db.execSQL("CREATE TABLE IF NOT EXISTS vehicles (id INTEGER PRIMARY KEY AUTOINCREMENT, model TEXT NOT NULL, variant TEXT, fuel TEXT, price INTEGER DEFAULT 1500000, status TEXT)");
+    public static Calendar parseIso(String str) {
+        Calendar c = Calendar.getInstance();
+        if (str != null && str.length() >= 10) {
+            try {
+                String[] parts = str.split("-");
+                if (parts.length == 3) {
+                    int y = Integer.parseInt(parts[0]);
+                    int m = Integer.parseInt(parts[1]) - 1;
+                    int d = Integer.parseInt(parts[2]);
+                    c.set(y, m, d, 0, 0, 0);
+                    c.set(Calendar.MILLISECOND, 0);
+                    return c;
+                }
+            } catch (Exception ignored) {}
         }
-        if (oldV < 3) {
-            db.execSQL("CREATE TABLE IF NOT EXISTS salesmen (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE NOT NULL, full_name TEXT NOT NULL, phone TEXT, pin_hash TEXT NOT NULL, created_at TEXT)");
-            try { db.execSQL("ALTER TABLE enquiries ADD COLUMN user_id INTEGER NOT NULL DEFAULT 1"); } catch (Exception ignored) {}
-            try { db.execSQL("ALTER TABLE customers ADD COLUMN user_id INTEGER NOT NULL DEFAULT 1"); } catch (Exception ignored) {}
-        }
+        return c;
     }
 
-    public static String hashPin(String pin) {
+    public static String formatDate(String iso) {
+        if (iso == null || iso.trim().isEmpty()) return "Not set";
         try {
-            byte[] dig = MessageDigest.getInstance("SHA-256").digest((pin == null ? "" : pin).getBytes("UTF-8"));
+            String[] p = iso.split("-");
+            if (p.length == 3) {
+                String[] months = {"Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+                int m = Integer.parseInt(p[1]) - 1;
+                int d = Integer.parseInt(p[2]);
+                if (m >= 0 && m < 12) {
+                    return String.format(Locale.US, "%02d %s %s", d, months[m], p[0]);
+                }
+            }
+        } catch (Exception ignored) {}
+        return iso;
+    }
+
+    public static String dueKind(Enquiry e) {
+        if ("Delivered".equalsIgnoreCase(e.status) || "Lost".equalsIgnoreCase(e.status)) {
+            return "closed";
+        }
+        if (e.nextFollowUpDate == null || e.nextFollowUpDate.trim().isEmpty()) {
+            return "unset";
+        }
+        String t = todayIso();
+        int cmp = e.nextFollowUpDate.compareTo(t);
+        if (cmp < 0) return "overdue";
+        if (cmp == 0) return "today";
+        return "upcoming";
+    }
+
+    public static String formatMoney(long amount, String currency) {
+        String s = String.valueOf(Math.max(0L, amount));
+        String out;
+        if (currency != null && currency.contains("\u20B9")) {
+            if (s.length() > 3) {
+                String last3 = s.substring(s.length() - 3);
+                String rest = s.substring(0, s.length() - 3);
+                StringBuilder sb = new StringBuilder();
+                int cnt = 0;
+                for (int i = rest.length() - 1; i >= 0; i--) {
+                    sb.append(rest.charAt(i));
+                    cnt++;
+                    if (cnt == 2 && i > 0) {
+                        sb.append(',');
+                        cnt = 0;
+                    }
+                }
+                out = sb.reverse().toString() + "," + last3;
+            } else {
+                out = s;
+            }
+        } else {
             StringBuilder sb = new StringBuilder();
-            for (byte b : dig) sb.append(String.format("%02x", b));
-            return sb.toString();
-        } catch (Exception e) { return pin == null ? "" : pin; }
-    }
-
-    public long registerSalesman(String u, String name, String phone, String pin) {
-        ContentValues cv = new ContentValues();
-        cv.put("username", u.trim().toLowerCase()); cv.put("full_name", name.trim());
-        cv.put("phone", safe(phone).trim()); cv.put("pin_hash", hashPin(pin)); cv.put("created_at", UiKit.todayIso());
-        return getWritableDatabase().insert("salesmen", null, cv);
-    }
-
-    public long loginSalesman(String u, String pin) {
-        Cursor c = getReadableDatabase().rawQuery("SELECT id, full_name, pin_hash FROM salesmen WHERE username = ?", new String[]{u.trim().toLowerCase()});
-        try {
-            if (c.moveToFirst() && safe(c.getString(2)).equals(hashPin(pin))) {
-                long id = c.getLong(0); setMeta(KEY_ACTIVE_USER, String.valueOf(id)); setMeta(KEY_EXEC, c.getString(1)); return id;
+            int cnt = 0;
+            for (int i = s.length() - 1; i >= 0; i--) {
+                sb.append(s.charAt(i));
+                cnt++;
+                if (cnt == 3 && i > 0) {
+                    sb.append(',');
+                    cnt = 0;
+                }
             }
-            return -1L;
-        } finally { c.close(); }
+            out = sb.reverse().toString();
+        }
+        return (currency == null ? "\u20B9" : currency) + out;
     }
 
-    public void logoutSalesman() { setMeta(KEY_ACTIVE_USER, "0"); }
-    public long getActiveUserId() { try { return Long.parseLong(getMeta(KEY_ACTIVE_USER, "0")); } catch (Exception e) { return 0L; } }
-    private void putMeta(SQLiteDatabase db, String k, String v) { ContentValues cv = new ContentValues(); cv.put("k", k); cv.put("v", safe(v)); db.insertWithOnConflict("meta", null, cv, SQLiteDatabase.CONFLICT_REPLACE); }
-    public void setMeta(String k, String v) { putMeta(getWritableDatabase(), k, v); }
-    public String getMeta(String k, String def) { Cursor c = getReadableDatabase().rawQuery("SELECT v FROM meta WHERE k = ?", new String[]{k}); try { return c.moveToFirst() && c.getString(0) != null ? c.getString(0) : def; } finally { c.close(); } }
-    public String getThemeMode() { String t = getMeta(KEY_THEME, "dark"); return t.isEmpty() ? "dark" : t; }
+    /* Crisp Material-style Canvas Icons (Zero external vector/library dependencies!) */
+    public static class IconView extends View {
+        public static final int ICON_HOME = 1;
+        public static final int ICON_ENQ = 2;
+        public static final int ICON_CAL = 3;
+        public static final int ICON_CHECK = 4;
+        public static final int ICON_TABLE = 5;
+        public static final int ICON_REFRESH = 6;
+        public static final int ICON_MORE = 7;
 
-    public void ensureInitialSeed() {
-        if (!"0".equals(getMeta(KEY_SEEDED, "0"))) return;
-        Cursor c = getReadableDatabase().rawQuery("SELECT COUNT(*) FROM vehicles", null);
-        try { if (!c.moveToFirst() || c.getInt(0) == 0) {
-            Vehicle v = new Vehicle(); v.model = "Hyundai Creta"; v.variant = "SX (O)"; v.fuel = "Petrol"; v.price = 1950000L; v.status = "Available"; insertVehicle(v);
-        }} finally { c.close(); }
-        setMeta(KEY_SEEDED, "1");
-    }
+        private final int type;
+        private int color;
+        private final boolean filled;
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path path = new Path();
+        private final RectF rf = new RectF();
 
-    public long insertEnquiry(Enquiry e) {
-        long uid = Math.max(1L, getActiveUserId()); SQLiteDatabase db = getWritableDatabase(); db.beginTransaction();
-        try {
-            if (e.code == null || e.code.trim().isEmpty()) {
-                int seq = 101; Cursor c = db.rawQuery("SELECT v FROM meta WHERE k = ?", new String[]{KEY_SEQ});
-                try { if (c.moveToFirst()) seq = Integer.parseInt(c.getString(0)); } catch (Exception ignored) {} finally { c.close(); }
-                putMeta(db, KEY_SEQ, String.valueOf(seq + 1)); e.code = "ENQ-" + seq;
+        public IconView(Context ctx, int type, int color, boolean filled) {
+            super(ctx);
+            this.type = type;
+            this.color = color;
+            this.filled = filled;
+        }
+
+        public void setColor(int color) {
+            this.color = color;
+            invalidate();
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            float w = getWidth();
+            float h = getHeight();
+            float s = Math.min(w, h);
+            float sw = s * 0.088f;
+            canvas.save();
+            canvas.translate((w - s) / 2f, (h - s) / 2f);
+            paint.setColor(color);
+            paint.setStrokeWidth(sw);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setStrokeJoin(Paint.Join.ROUND);
+
+            switch (type) {
+                case ICON_HOME: {
+                    path.reset();
+                    path.moveTo(s * 0.14f, s * 0.48f);
+                    path.lineTo(s * 0.50f, s * 0.16f);
+                    path.lineTo(s * 0.86f, s * 0.48f);
+                    path.lineTo(s * 0.80f, s * 0.48f);
+                    path.lineTo(s * 0.80f, s * 0.84f);
+                    path.lineTo(s * 0.58f, s * 0.84f);
+                    path.lineTo(s * 0.58f, s * 0.60f);
+                    path.lineTo(s * 0.42f, s * 0.60f);
+                    path.lineTo(s * 0.42f, s * 0.84f);
+                    path.lineTo(s * 0.20f, s * 0.84f);
+                    path.lineTo(s * 0.20f, s * 0.48f);
+                    path.close();
+                    paint.setStyle(filled ? Paint.Style.FILL_AND_STROKE : Paint.Style.STROKE);
+                    canvas.drawPath(path, paint);
+                    break;
+                }
+                case ICON_ENQ: {
+                    paint.setStyle(filled ? Paint.Style.FILL : Paint.Style.STROKE);
+                    canvas.drawCircle(s * 0.50f, s * 0.33f, s * 0.17f, paint);
+                    path.reset();
+                    rf.set(s * 0.19f, s * 0.58f, s * 0.81f, s * 1.02f);
+                    path.addArc(rf, 180f, 180f);
+                    if (filled) {
+                        path.close();
+                        canvas.drawPath(path, paint);
+                    } else {
+                        canvas.drawPath(path, paint);
+                    }
+                    break;
+                }
+                case ICON_CAL: {
+                    paint.setStyle(Paint.Style.STROKE);
+                    rf.set(s * 0.16f, s * 0.24f, s * 0.84f, s * 0.86f);
+                    canvas.drawRoundRect(rf, s * 0.10f, s * 0.10f, paint);
+                    canvas.drawLine(s * 0.16f, s * 0.43f, s * 0.84f, s * 0.43f, paint);
+                    canvas.drawLine(s * 0.34f, s * 0.14f, s * 0.34f, s * 0.28f, paint);
+                    canvas.drawLine(s * 0.66f, s * 0.14f, s * 0.66f, s * 0.28f, paint);
+                    paint.setStyle(Paint.Style.FILL);
+                    canvas.drawCircle(s * 0.35f, s * 0.59f, s * 0.055f, paint);
+                    canvas.drawCircle(s * 0.50f, s * 0.59f, s * 0.055f, paint);
+                    canvas.drawCircle(s * 0.65f, s * 0.59f, s * 0.055f, paint);
+                    canvas.drawCircle(s * 0.35f, s * 0.73f, s * 0.055f, paint);
+                    canvas.drawCircle(s * 0.50f, s * 0.73f, s * 0.055f, paint);
+                    break;
+                }
+                case ICON_CHECK: {
+                    paint.setStyle(filled ? Paint.Style.FILL : Paint.Style.STROKE);
+                    canvas.drawCircle(s * 0.50f, s * 0.50f, s * 0.34f, paint);
+                    if (filled) {
+                        paint.setColor(Color.parseColor("#171B22"));
+                        paint.setStyle(Paint.Style.STROKE);
+                    }
+                    path.reset();
+                    path.moveTo(s * 0.34f, s * 0.51f);
+                    path.lineTo(s * 0.45f, s * 0.63f);
+                    path.lineTo(s * 0.68f, s * 0.39f);
+                    canvas.drawPath(path, paint);
+                    break;
+                }
+                case ICON_TABLE: {
+                    paint.setStyle(Paint.Style.STROKE);
+                    rf.set(s * 0.14f, s * 0.20f, s * 0.86f, s * 0.82f);
+                    canvas.drawRoundRect(rf, s * 0.08f, s * 0.08f, paint);
+                    canvas.drawLine(s * 0.14f, s * 0.40f, s * 0.86f, s * 0.40f, paint);
+                    canvas.drawLine(s * 0.14f, s * 0.61f, s * 0.86f, s * 0.61f, paint);
+                    canvas.drawLine(s * 0.44f, s * 0.40f, s * 0.44f, s * 0.82f, paint);
+                    break;
+                }
+                case ICON_REFRESH: {
+                    paint.setStyle(Paint.Style.STROKE);
+                    rf.set(s * 0.20f, s * 0.20f, s * 0.80f, s * 0.80f);
+                    canvas.drawArc(rf, 45f, 285f, false, paint);
+                    path.reset();
+                    path.moveTo(s * 0.72f, s * 0.20f);
+                    path.lineTo(s * 0.82f, s * 0.36f);
+                    path.lineTo(s * 0.64f, s * 0.38f);
+                    canvas.drawPath(path, paint);
+                    break;
+                }
+                case ICON_MORE: {
+                    paint.setStyle(Paint.Style.FILL);
+                    canvas.drawCircle(s * 0.50f, s * 0.25f, s * 0.075f, paint);
+                    canvas.drawCircle(s * 0.50f, s * 0.50f, s * 0.075f, paint);
+                    canvas.drawCircle(s * 0.50f, s * 0.75f, s * 0.075f, paint);
+                    break;
+                }
+                default:
+                    break;
             }
-            ContentValues cv = new ContentValues();
-            cv.put("user_id", uid); cv.put("code", e.code); cv.put("name", e.name); cv.put("phone", e.phone); cv.put("email", e.email);
-            cv.put("model", e.model); cv.put("city", e.city); cv.put("source", e.source); cv.put("finance", e.finance); cv.put("budget", e.budget);
-            cv.put("follow_up_date", e.followUpDate); cv.put("next_follow_up_date", e.nextFollowUpDate); cv.put("status", e.status); cv.put("remark", e.remark);
-            cv.put("test_drive", e.testDrive ? 1 : 0); cv.put("home_meet", e.homeMeet ? 1 : 0); cv.put("created_at", UiKit.todayIso());
-            long id = db.insertOrThrow("enquiries", null, cv); db.setTransactionSuccessful(); return id;
-        } finally { db.endTransaction(); }
+            canvas.restore();
+        }
     }
 
-    public void updateEnquiry(Enquiry e) {
-        ContentValues cv = new ContentValues();
-        cv.put("name", e.name); cv.put("phone", e.phone); cv.put("model", e.model); cv.put("status", e.status);
-        cv.put("remark", e.remark); cv.put("follow_up_date", e.followUpDate); cv.put("next_follow_up_date", e.nextFollowUpDate);
-        getWritableDatabase().update("enquiries", cv, "id = ?", new String[]{String.valueOf(e.id)});
-    }
+    /* Native Canvas Donut Chart for EMI Calculator */
+    public static class DonutView extends View {
+        private long principal = 1;
+        private long interest = 0;
+        private final int primaryCol;
+        private final int interestCol;
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF rf = new RectF();
 
-    public List<Enquiry> getAllEnquiries() {
-        long uid = Math.max(1L, getActiveUserId()); List<Enquiry> out = new ArrayList<>();
-        Cursor c = getReadableDatabase().rawQuery("SELECT id, code, name, phone, model, status, remark, follow_up_date, next_follow_up_date, test_drive, home_meet FROM enquiries WHERE user_id = ? ORDER BY id DESC", new String[]{String.valueOf(uid)});
-        try { while (c.moveToNext()) {
-            Enquiry e = new Enquiry(); e.id = c.getLong(0); e.code = safe(c.getString(1)); e.name = safe(c.getString(2)); e.phone = safe(c.getString(3));
-            e.model = safe(c.getString(4)); e.status = safe(c.getString(5)); e.remark = safe(c.getString(6)); e.followUpDate = safe(c.getString(7));
-            e.nextFollowUpDate = safe(c.getString(8)); e.testDrive = c.getInt(9) == 1; e.homeMeet = c.getInt(10) == 1; out.add(e);
-        }} finally { c.close(); }
-        return out;
-    }
+        public DonutView(Context ctx, int primaryCol, int interestCol) {
+            super(ctx);
+            this.primaryCol = primaryCol;
+            this.interestCol = interestCol;
+        }
 
-    public long insertCustomer(Customer cu) {
-        ContentValues cv = new ContentValues(); cv.put("user_id", Math.max(1L, getActiveUserId())); cv.put("name", cu.name); cv.put("phone", cu.phone); cv.put("city", cu.city);
-        return getWritableDatabase().insert("customers", null, cv);
-    }
+        public void setValues(long principal, long interest) {
+            this.principal = Math.max(0L, principal);
+            this.interest = Math.max(0L, interest);
+            invalidate();
+        }
 
-    public List<Customer> getAllCustomers() {
-        long uid = Math.max(1L, getActiveUserId()); List<Customer> out = new ArrayList<>();
-        Cursor c = getReadableDatabase().rawQuery("SELECT id, name, phone, city FROM customers WHERE user_id = ? ORDER BY name ASC", new String[]{String.valueOf(uid)});
-        try { while (c.moveToNext()) { Customer cu = new Customer(); cu.id = c.getLong(0); cu.name = safe(c.getString(1)); cu.phone = safe(c.getString(2)); cu.city = safe(c.getString(3)); out.add(cu); }} finally { c.close(); }
-        return out;
-    }
+        @Override
+        protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            float size = Math.min(getWidth(), getHeight());
+            float sw = size * 0.16f;
+            float pad = sw / 2f + 2f;
+            rf.set((getWidth() - size) / 2f + pad, (getHeight() - size) / 2f + pad,
+                   (getWidth() + size) / 2f - pad, (getHeight() + size) / 2f - pad);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(sw);
+            paint.setStrokeCap(Paint.Cap.BUTT);
 
-    public long insertVehicle(Vehicle v) {
-        ContentValues cv = new ContentValues(); cv.put("model", v.model); cv.put("variant", v.variant); cv.put("fuel", v.fuel); cv.put("price", v.price); cv.put("status", v.status);
-        return getWritableDatabase().insert("vehicles", null, cv);
+            long total = principal + interest;
+            if (total <= 0) {
+                paint.setColor(Color.parseColor("#353F4E"));
+                canvas.drawArc(rf, 0f, 360f, false, paint);
+                return;
+            }
+            float pSweep = (principal * 360f) / total;
+            paint.setColor(primaryCol);
+            canvas.drawArc(rf, -90f, pSweep, false, paint);
+            paint.setColor(interestCol);
+            canvas.drawArc(rf, -90f + pSweep, 360f - pSweep, false, paint);
+        }
     }
+}
