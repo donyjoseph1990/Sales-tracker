@@ -6,6 +6,9 @@ SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/Android/Sdk}}"
 API_LEVEL="36"
 BUILD_TOOLS_VER="${BUILD_TOOLS_VER:-36.0.0}"
 
+VER_CODE="${VER_CODE:-1}"
+VER_NAME="${VER_NAME:-1.0.0}"
+
 ANDROID_JAR="$SDK_ROOT/platforms/android-$API_LEVEL/android.jar"
 BT_DIR="$SDK_ROOT/build-tools/$BUILD_TOOLS_VER"
 AAPT2="$BT_DIR/aapt2"
@@ -23,7 +26,7 @@ done
 BUILD_DIR="build_cli"
 OUT_DIR="dist"
 rm -rf "$BUILD_DIR"
-mkdir -p "$BUILD_DIR/gen" "$BUILD_DIR/classes" "$BUILD_DIR/dex" "$OUT_DIR"
+mkdir -p "$BUILD_DIR/compiled_res" "$BUILD_DIR/gen" "$BUILD_DIR/classes" "$BUILD_DIR/dex" "$OUT_DIR"
 
 echo "[1/6] Compiling resources with aapt2..."
 "$AAPT2" compile --dir app/src/main/res -o "$BUILD_DIR/compiled_res.zip"
@@ -36,8 +39,8 @@ echo "[2/6] Linking resources & manifest..."
   --java "$BUILD_DIR/gen" \
   --min-sdk-version 26 \
   --target-sdk-version "$API_LEVEL" \
-  --version-code 1 \
-  --version-name 1.0.0 \
+  --version-code "$VER_CODE" \
+  --version-name "$VER_NAME" \
   --auto-add-overlay \
   "$BUILD_DIR/compiled_res.zip"
 
@@ -67,18 +70,17 @@ if [ "$MODE" = "debug" ]; then
   KEY_ALIAS="androiddebugkey"
   KEY_PASS="android"
   if [ ! -f "$KEYSTORE" ]; then
-    keytool -genkeypair -keystore "$KEYSTORE" -storepass "$KEY_PASS" -keypass "$KEY_PASS" \
+    keytool -genkeypair -v -keystore "$KEYSTORE" -storepass "$KEY_PASS" -keypass "$KEY_PASS" \
       -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
-      -dname "CN=Sales Tracker Debug,O=Sales Tracker,C=IN" >/dev/null 2>&1
+      -dname "CN=Sales Tracker Debug,O=SalesTracker,C=IN" >/dev/null 2>&1
   fi
   OUT_APK="$OUT_DIR/Sales-Tracker-debug.apk"
 else
   if [ ! -f "$KEYSTORE" ]; then
     mkdir -p "$(dirname "$KEYSTORE")"
-    echo "Generating new release keystore at $KEYSTORE..."
-    keytool -genkeypair -keystore "$KEYSTORE" -storepass "$KEY_PASS" -keypass "$KEY_PASS" \
+    keytool -genkeypair -v -keystore "$KEYSTORE" -storepass "$KEY_PASS" -keypass "$KEY_PASS" \
       -alias "$KEY_ALIAS" -keyalg RSA -keysize 4096 -validity 10950 \
-      -dname "CN=Sales Tracker,O=Sales Tracker,C=IN"
+      -dname "CN=Sales Tracker,O=SalesTracker,C=IN"
   fi
   OUT_APK="$OUT_DIR/Sales-Tracker-release.apk"
 fi
@@ -96,5 +98,4 @@ echo "[6/6] Signing & verifying APK..."
   "$BUILD_DIR/aligned.apk"
 
 "$APKSIGNER" verify --verbose "$OUT_APK"
-echo "SUCCESS! Built pure native APK: $OUT_APK"
-ls -lh "$OUT_APK"
+echo "SUCCESS! Built APK: $OUT_APK (versionCode=$VER_CODE, versionName=$VER_NAME)"
