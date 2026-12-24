@@ -873,7 +873,6 @@ public class MainActivity extends Activity {
         pm.getMenu().add(0, 1, 0, "Car Loan EMI Calculator");
         pm.getMenu().add(0, 2, 1, "Showroom Profile");
         pm.getMenu().add(0, 3, 2, db.isDarkMode() ? "Switch to Light Mode" : "Switch to Dark Mode");
-        pm.getMenu().add(0, 99, 0, "4 Themes");
         pm.getMenu().add(0, 4, 3, "Export CSV");
         pm.getMenu().add(0, 5, 4, "Backup JSON");
         pm.getMenu().add(0, 6, 5, "Restore JSON");
@@ -884,7 +883,6 @@ public class MainActivity extends Activity {
         pm.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
             @Override public boolean onMenuItemClick(MenuItem item) {
                 switch (item.getItemId()) {
-                    case 99: showThemePickerDialog(); return true;
                     case 1: showEmiDialog(); return true;
                     case 2: showProfileDialog(); return true;
                     case 3:
@@ -1583,5 +1581,16 @@ public class MainActivity extends Activity {
             dialog.dismiss();
         }));
         dialog.show();
+    }
+
+    private void showThemePickerDialog() {
+        final String[] labels = {"Dark Charcoal", "Light Clean", "Midnight Blue", "Emerald Dark"};
+        new AlertDialog.Builder(this, dialogTheme())
+                .setTitle("Select Theme")
+                .setItems(labels, (d, which) -> {
+                    FeaturePatch.setThemeMode(this, FeaturePatch.THEMES[which]);
+                    if (rootLayout != null) rootLayout.setBackgroundColor(FeaturePatch.getBgColor(this));
+                    toast("Theme: " + labels[which]);
+                }).show();
     }
 }
